@@ -1,72 +1,43 @@
-# Domain Playbooks (Worked Examples)
+# Domain Playbooks (5-Category + Hybrid Examples)
 
-Reference patterns showing how `thinking-principles` applies across four core domains. Load only when an example of multi-lens execution is needed.
-
----
-
-## 1. Research & Mathematical Proof
-
-**Task:** Prove that every finite tournament graph has a Hamiltonian path.
-
-- **Formalization:** Given a complete directed graph on $n \ge 1$ vertices (for every pair $u \ne v$, either $u \to v$ or $v \to u$), prove there exists a directed path visiting every vertex exactly once.
-- **Selected Lenses:**
-  - `#9 Specialization`: Verify $n = 1, 2, 3$ to observe how a new vertex splices into an existing path.
-  - `#7 Induction`: Assume a Hamiltonian path on $n - 1$ vertices and extend to $n$.
-  - `#15 Extreme Value`: Pick the first vertex along the path beaten by the new vertex $v$.
-- **Execution:**
-  - Base case $n = 1$ holds trivially (`[#9]`).
-  - Assume $v_1 \to v_2 \to \dots \to v_{n-1}$ exists (`[#7]`), and introduce a new vertex $v$.
-  - If $v \to v_1$, prepend $v$; if $v_{n-1} \to v$, append $v$.
-  - Otherwise, let $v_k$ be the **earliest** vertex along the path such that $v \to v_k$ (`[#15]`). Because $k > 1$ is minimal, $v_{k-1} \to v$, giving the valid splice $v_{k-1} \to v \to v_k$.
+Worked patterns showing how `thinking-principles` selects **3-4** lenses internally and produces clean, verified, jargon-free deliverables. Read ONLY when handling a hybrid multi-category task or calibrating structure for an unfamiliar category.
 
 ---
 
-## 2. Project Planning & Roadmaps
+## 1. Writing & Editing
 
-**Task:** Ship a 3-node hardware + AI voice companion MVP in 4 weeks as a solo developer.
+**Task:** Rewrite a defensive 500-word launch delay email into a <= 120-word executive update.
 
-- **Formalization:** Deliver one end-to-end voice demo across edge mic node, backend inference server, and mobile client within 4 weeks with zero team dependencies.
-- **Selected Lenses:**
-  - `#6 Opposite`: Work backwards from binary demo-day pass checks so every week serves the demo.
-  - `#4 Dirichlet`: Bound scope to hard solo-dev capacity (4 weeks = max 4 vertical slices).
-  - `#5 Exclusion`: Explicitly cut non-MVP features so scope creep cannot stall Week 3.
-  - `#21 Modularization`: Freeze the shared JSON WebSocket contract on Day 2 before building any node.
-- **Execution:**
-  - **Demo-Day Acceptance (`[#6]`):** Spoken prompt -> transcribed -> reply audio plays within 2 seconds -> interruption stops playback cleanly.
-  - **Capacity Cap (`[#4]`):** Week 1 schema + audio capture, Week 2 ASR + echo loop, Week 3 LLM + TTS, Week 4 hardware polish.
-  - **Explicit Non-Goals (`[#5]`):** Cut user auth, cloud sync, analytics, and custom themes from v0.
-  - **Contract Lock (`[#21]`):** Validate every node against one versioned JSON schema and mock payload suite.
-
----
-
-## 3. Writing & Persuasive Memos
-
-**Task:** Write a short internal memo convincing an engineering team to replace a 5-agent coding swarm with a single agent plus a fresh-context verifier.
-
-- **Formalization:** Persuade skeptical tech leads in under 300 words to adopt a single-agent default without sounding anti-automation.
-- **Selected Lenses:**
-  - `#9 Specialization`: Open with one concrete sprint failure instead of abstract AI commentary.
-  - `#6 Opposite`: Steelman the exact scenario where parallel agents actually win before arguing against them.
-  - `#20 Shifting Perspectives`: Address leadership's main fear ("won't one agent miss bugs?") directly.
-  - `#5 Exclusion`: Cut filler intros, throat-clearing, and hedging conclusions.
-- **Execution:**
-  - Lead with last sprint's 3 overlapping merge conflicts and 3.4x token burn (`[#9]`).
-  - Concede immediately that parallel swarms win on cleanly partitioned, independent directories (`[#6]`).
-  - Propose **1 Builder + 1 Fresh Verifier** to catch confirmation bias without file collisions (`[#20]`).
-  - Trim every sentence that does not change the reader's decision (`[#5]`).
+- **Internal Framing (Silent — Do Not Print):**
+  - *Target (`#23`):* Decision-ready in under 20 seconds with zero follow-up ambiguity.
+  - *Lenses:* `#24 Clinical Clarity` (cut apologies/hedging), `#20 Shifting Perspectives` (lead with what leadership needs first: new date + decision), `#5 Exclusion` (cut blame history), `#14 Symmetry` (3 parallel bullets: Impact / Cause / Recovery).
+  - *Verification:* Word count <= 120, exact dates intact (`#11`), zero apology fluff.
+- **Delivered Output:**
+  > **Subject:** v2.4 Launch Moved to May 14 — Sign-Off Needed on Scope Cut
+  >
+  > v2.4 will launch on **May 14** instead of May 7. Please confirm by **Thursday 5 PM** if we should cut offline export from v2.4 to protect this date.
+  >
+  > - **Impact:** 7-day slip for external release; no SLA penalty or billing impact.
+  > - **Cause:** Third-party OAuth migration failed token-refresh load tests at 2x peak traffic.
+  > - **Recovery:** Refresh queue rewrite is in code review today; load re-test completes May 11.
 
 ---
 
-## 4. Engineering & Debugging
+## 2. Extraction & Synthesis
 
-**Task:** Eliminate intermittent race conditions where stale audio plays over a new reply after a user interrupts a voice assistant mid-sentence.
+**Task:** Turn a chaotic 40-minute meeting transcript into machine-parseable JSON action items and a 3-line brief without inventing owners.
 
-- **Formalization:** Guarantee that once a barge-in interrupt fires, zero audio frames from the canceled turn can play, regardless of network jitter or async scheduling.
-- **Selected Lenses:**
-  - `#11 Invariance`: Attach a strictly monotonic `turn_epoch` integer to every control and audio packet.
-  - `#12 Unidirectional Change`: Reject any packet with `packet.epoch < current_epoch` unconditionally—state only moves forward.
-  - `#15 Extreme Value`: Test the sharpest timing boundary (interrupt arriving mid-playback of a 20 ms pre-scheduled breath SFX).
-- **Execution:**
-  - Increment `turn_epoch` atomically on interrupt and broadcast `audio_abort(epoch)` (`[#11]`).
-  - Drop all queued or late-arriving frames whose epoch lags `current_epoch`, replacing brittle `isPlaying` booleans and timeout hacks (`[#12]`).
-  - Write a deterministic unit test injecting a delayed stale chunk 15 ms after abort to prove zero audio leak (`[#15]`).
+- **Internal Framing (Silent — Do Not Print):**
+  - *Target (`#23`):* Valid JSON with zero dropped or fabricated commitments.
+  - *Lenses:* `#18 Partitioning` (split Decisions / Action Items / Open Risks), `#11 Invariance` (keep exact dates/owners verbatim; emit `null` when owner is unstated), `#10 Reframing` (transcript prose -> strict JSON), `#5 Exclusion` (discard circular banter and unapproved ideas).
+  - *Verification:* Validate JSON syntax; cross-check every item against verbatim transcript quotes so tentative ideas are excluded and missing fields stay `null`.
+- **Delivered Output:**
+  ```json
+  {
+    "decisions": ["Freeze API v2 schema on 2026-05-03"],
+    "action_items": [
+      {"task": "Benchmark Redis failover under 10k req/s", "owner": "Maya", "due": "2026-05-05"},
+      {"task": "Draft SOC2 evidence checklist", "owner": null, "due": "2026-05-08"}
+    ],
+    "open_risks": ["SOC2 checklist has no assigned owner; blocks external audit kickoff"]
+  }
