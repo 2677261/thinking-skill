@@ -148,6 +148,7 @@ if ($Targets.Count -eq 0) {
 
 Write-Host "Fetching thinking-principles files ($Branch)..."
 $SkillContent    = Get-SourceFile "skills/thinking-principles/SKILL.md"
+$LensesContent   = Get-SourceFile "skills/thinking-principles/references/lenses.md"
 $PlaybookContent = Get-SourceFile "skills/thinking-principles/references/domain-playbooks.md"
 $AlwaysOnRaw     = Get-SourceFile "rules/always-on.md"
 $AlwaysOnBody    = Remove-YamlFrontmatter $AlwaysOnRaw
@@ -192,11 +193,14 @@ $AgentConfig = @{
 foreach ($agent in $Targets) {
     $cfg = $AgentConfig[$agent]
     $skillFile    = Join-Path $cfg.SkillDir "SKILL.md"
+    $lensesFile   = Join-Path $cfg.SkillDir "references\lenses.md"
     $playbookFile = Join-Path $cfg.SkillDir "references\domain-playbooks.md"
 
     Write-Utf8NoBom -Path $skillFile -Content $SkillContent
+    Write-Utf8NoBom -Path $lensesFile -Content $LensesContent
     Write-Utf8NoBom -Path $playbookFile -Content $PlaybookContent
     Assert-Written $skillFile
+    Assert-Written $lensesFile
     Assert-Written $playbookFile
 
     if (-not $SkillOnly) {
