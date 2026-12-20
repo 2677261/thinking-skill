@@ -196,12 +196,14 @@ fi
 
 echo "Fetching thinking-principles files (${BRANCH})..."
 SKILL_SRC="${TMP_DIR}/SKILL.md"
+LENSES_SRC="${TMP_DIR}/lenses.md"
 PLAYBOOK_SRC="${TMP_DIR}/domain-playbooks.md"
 ALWAYS_ON_RAW="${TMP_DIR}/always-on-raw.md"
 ALWAYS_ON_BODY="${TMP_DIR}/always-on-body.md"
 CURSOR_RULE="${TMP_DIR}/thinking-principles.mdc"
 
 fetch_file "skills/thinking-principles/SKILL.md" "$SKILL_SRC"
+fetch_file "skills/thinking-principles/references/lenses.md" "$LENSES_SRC"
 fetch_file "skills/thinking-principles/references/domain-playbooks.md" "$PLAYBOOK_SRC"
 fetch_file "rules/always-on.md" "$ALWAYS_ON_RAW"
 strip_frontmatter "$ALWAYS_ON_RAW" "$ALWAYS_ON_BODY"
@@ -253,8 +255,10 @@ install_agent() {
 
   mkdir -p "${skill_dir}/references"
   cp "$SKILL_SRC" "${skill_dir}/SKILL.md"
+  cp "$LENSES_SRC" "${skill_dir}/references/lenses.md"
   cp "$PLAYBOOK_SRC" "${skill_dir}/references/domain-playbooks.md"
   assert_written "${skill_dir}/SKILL.md"
+  assert_written "${skill_dir}/references/lenses.md"
   assert_written "${skill_dir}/references/domain-playbooks.md"
 
   if [ "$SKILL_ONLY" -eq 0 ]; then
