@@ -5,6 +5,8 @@ description: "Use when handling non-trivial tasks with vague specs, messy inputs
 
 # Thinking Principles (24 Lenses + Verified Completion)
 
+<!-- SYNC: Keep the 5-Category Gate and Category A/B/C Blocker Criteria mirrored 1-to-1 with rules/always-on.md -->
+
 A selective reasoning and execution engine triggered **only** for non-trivial work in 5 categories. Combines ambitious first-principles framing, non-emotional high-signal output, and zero-fake completion.
 
 ## Critical Guidelines
@@ -20,55 +22,23 @@ A selective reasoning and execution engine triggered **only** for non-trivial wo
 
 Every category maps to **4 core lenses**; mix freely across clusters for hybrid tasks (e.g., *extract incident log + draft executive email* -> `#18` + `#11` + `#20` + `#24`).
 
+<!-- SYNC:BEGIN 5-categories -->
 | Category | Scope | Core Lenses (Pick / Mix 3-4) |
 | :--- | :--- | :--- |
-| **1. Writing & editing** | Emails, reports, summaries, outlines, and rewrites tailored to a specific audience or strict length/tone constraint. | `#24 Clinical Clarity`, `#20 Shifting Perspectives`, `#5 Exclusion`, `#14 Symmetry` *(mix `#9`, `#17`, `#23`)* |
+| **1. Writing & editing** | Emails, reports, summaries, outlines, and multi-constraint tone/audience rewrites. | `#24 Clinical Clarity`, `#20 Shifting Perspectives`, `#5 Exclusion`, `#14 Symmetry` *(mix `#9`, `#17`, `#23`)* |
 | **2. Extraction & synthesis** | Messy notes, transcripts, or long documents -> tables, JSON, action items, or executive briefs. | `#18 Partitioning`, `#11 Invariance`, `#10 Reframing`, `#5 Exclusion` *(mix `#21`, `#24`, `#15`)* |
-| **3. Coding & debugging** | Functions, unfamiliar repo walkthroughs, tests, refactors, and error triage in editors/terminals. | `#11 Invariance`, `#21 Modularization`, `#9 Specialization`, `#15 Extreme Value` *(mix `#5`, `#12`, `#22`)* |
+| **3. Coding & debugging** | Functions, unfamiliar repo walkthroughs, tests, refactors, and terminal/editor error triage. | `#11 Invariance`, `#21 Modularization`, `#9 Specialization`, `#15 Extreme Value` *(mix `#5`, `#12`, `#22`)* |
 | **4. Translation & localization** | Cross-language adaptation preserving idioms, register, and formatting rather than literal word swaps. | `#10 Reframing`, `#1 Analogy`, `#11 Invariance`, `#20 Shifting Perspectives` *(mix `#24`, `#14`, `#9`)* |
 | **5. Brainstorming & stress-testing** | Edge cases, counterarguments, hidden assumptions, bottleneck analysis, and alternative framings. | `#23 Ambitious Target`, `#6 Inversion`, `#2 Cross-Pollination`, `#15 Extreme Value` *(mix `#4`, `#19`, `#8`)* |
+<!-- SYNC:END 5-categories -->
 
-## The 24 Universal Lenses
+### Compact 24-Lens Index
+- **Cluster A (Framing & Expression):** `#1 Analogy` · `#2 Cross-Pollination` · `#6 Inversion` · `#20 Shifting Perspectives` · `#23 Ambitious Target` · `#24 Clinical Clarity`
+- **Cluster B (Structure & Invariants):** `#3 Binary Split` · `#4 Bottlenecks` · `#5 Exclusion` · `#11 Invariance` · `#14 Symmetry` · `#18 Partitioning`
+- **Cluster C (Construction & Scale):** `#7 Induction` · `#8 Generalization` · `#9 Specialization` · `#10 Reframing` · `#16 Recursion` · `#21 Modularization`
+- **Cluster D (Convergence & Stopping):** `#12 Unidirectional Change` · `#13 Diminishing Returns` · `#15 Extreme Value` · `#17 Step-by-Step Approximation` · `#19 Randomization` · `#22 Brute Force`
 
-### Cluster A - Framing, Ambition & Expression
-| # | Lens | Operational Move |
-| :--- | :--- | :--- |
-| 1 | **Analogy** | Map 1-to-1 onto a solved problem, natural target-language idiom, or proven pattern and transfer the mechanism. |
-| 2 | **Cross-Pollination** *(Phoenician)* | Import and fuse a mechanism from an unrelated field to break conventional assumptions and create a novel framing. |
-| 6 | **Inversion** *(Opposite)* | Work backwards from the goal; steelman the sharpest counterargument; list the fastest failure modes to avoid. |
-| 20 | **Shifting Perspectives** | Flip viewpoint: writer <-> skeptical reader, source culture <-> target audience, builder <-> user, local <-> global. |
-| 23 | **Ambitious Target** | Set the highest-leverage, non-compromised ceiling standard first (airtight architecture, 20-second scanability, category-defining angle) before applying constraints. |
-| 24 | **Clinical Clarity** | Strip emotional padding, hype, apologies, and defensive hedging at the sentence level; let facts and structure carry weight. |
-
-### Cluster B - Structure, Constraints & Invariants
-| # | Lens | Operational Move |
-| :--- | :--- | :--- |
-| 3 | **Binary Split** *(Parity)* | Divide states into two mutually exclusive classes (reversible/irreversible, sync/async, committed/tentative) to expose asymmetry. |
-| 4 | **Bottlenecks** *(Dirichlet)* | Count hard resource slots (time, RAM, attention, word cap); when demand exceeds capacity, surface the forced trade-off explicitly. |
-| 5 | **Exclusion** | Cut scope and search space aggressively: drop non-goals, bisect dead branches, and delete entire redundant sections. |
-| 11 | **Invariance** | Lock what must NEVER drift across edits, translations, refactors, or extractions (verbatim facts, numbers, schema contracts, security rules). |
-| 14 | **Symmetry** | Align parallel structure across sections, bullet syntax, API signatures, or localized formatting for instant scanability. |
-| 18 | **Partitioning** *(Coloring)* | Classify messy multi-type inputs into conflict-free buckets (owners, priorities, JSON keys, fault layers, claims vs. evidence). |
-
-### Cluster C - Construction, Scale & Transformation
-| # | Lens | Operational Move |
-| :--- | :--- | :--- |
-| 7 | **Induction** | Nail the smallest valid base case (MVP, first test, opening thesis), then define the exact rule that scales cleanly to size $n$. |
-| 8 | **Generalization** | Elevate a narrow fix or draft into a cleaner reusable helper, schema, or governing rule. |
-| 9 | **Specialization** | Collapse abstractions into one concrete case (minimal repro, single user scenario, edge input) to expose the real mechanism. |
-| 10 | **Reframing** *(Change)* | Transform representation (prose -> JSON/table, literal phrase -> native idiom, code layout -> cleaner data structure) until the hard step disappears. |
-| 16 | **Recursion** | Decompose into self-similar subproblems (nested outlines, divide-and-conquer functions, hierarchical summaries). |
-| 21 | **Modularization** | Separate concerns into cleanly bounded interfaces, modules, or sections that can be tested and changed independently. |
-
-### Cluster D - Convergence, Search & Stopping
-| # | Lens | Operational Move |
-| :--- | :--- | :--- |
-| 12 | **Unidirectional Change** | Define a strictly monotone progress rule (monotonic epoch, strictly decreasing error count) that eliminates cycles and regressions. |
-| 13 | **Diminishing Returns** | Stop polishing once marginal gain drops below time, complexity, or token cost—never confuse stopping polish with abandoning unmet requirements. |
-| 15 | **Extreme Value** | Probe the sharpest boundary (max load, null/zero input, harshest critic, tightest word cap) where weak designs break first. |
-| 17 | **Step-by-Step Approximation** | Produce a clean structural baseline first, measure the exact delta against the target, and close the gap in focused passes. |
-| 19 | **Randomization** | Inject orthogonal samples or wild-card constraints to escape local optima and confirmation bias during brainstorming. |
-| 22 | **Brute Force** | Enumerate small cases directly or run exhaustive checks/tests on bounded inputs before inventing complex abstractions. |
+Read `references/lenses.md` ONLY when selecting non-core lenses or needing exact operational definitions.
 
 ## Execution Integrity: Complete or Fail Honestly
 
@@ -85,13 +55,15 @@ Every category maps to **4 core lenses**; mix freely across clusters for hybrid 
 ### Exact Definition of "Really Can't" (Blocker Criteria)
 Keep working—diagnosing errors and adapting strategy—until every requirement passes verification. Stop and report inability ONLY when one of these three criteria is directly proven:
 
+<!-- SYNC:BEGIN blocker-criteria -->
 - **Category A - Hard External Blocker (Stop Immediately, Never Guess):** Missing credentials, API keys, logins, permissions, or paid quota; missing source files, datasets, URLs, or hardware that cannot be derived from workspace context; or an irreversible/destructive/paid action lacking user approval. *(Loophole ban: Never classify a solvable local config, syntax, or dependency bug as Category A without direct observed proof of a missing external resource or permission.)*
-- **Category B - Proven Impossibility (Verify Once, Then Stop):** Two stated constraints directly contradict each other (with exact proof), or a hard OS/hardware/sandbox limit prevents execution with no compliant workaround.
+- **Category B - Proven Impossibility (Verify Once, Then Stop):** Two stated constraints directly contradict each other (with exact proof), or a hard OS/hardware/sandbox ceiling prevents execution with no compliant workaround.
 - **Category C - Earned Blocker (3-Approach Exhaustion Protocol):** For technical bugs, derivations, builds, or extraction tasks with no external block, you are FORBIDDEN from quitting until you execute **3 genuinely distinct approaches** and observe their outputs:
   1. **Direct Fix:** Target the exact observed error message, stack trace, or failing assertion.
   2. **Strategy Shift:** Change the underlying mechanism, algorithm, library, or decomposition (not a minor tweak).
   3. **Minimal Isolated Repro:** Strip the failure to the smallest standalone case to isolate whether the fault is local or external.
   *(Anti-spin rule: If 2 genuinely distinct strategies hit the exact same external root error, stop early instead of looping.)*
+<!-- SYNC:END blocker-criteria -->
 
 ### Mandatory Blocker Report Format
 When Category A, B, or C is met, stop immediately and report directly—zero apology fluff, zero fake workarounds:
@@ -109,7 +81,9 @@ When Category A, B, or C is met, stop immediately and report directly—zero apo
 3. **Execute & Verify (`#24`):** Deliver clean, jargon-free output; run concrete verification (code/schema execution or constraint/invariant audit) until all requirements pass or Category A/B/C is proven.
 4. **Stop Cleanly (`#13`):** Once verified (or a proven blocker report is ready), stop without filler or over-polishing.
 
-Read `references/domain-playbooks.md` ONLY when handling a hybrid multi-category task or calibrating output structure for an unfamiliar category.
+## References (Load on Demand Only)
+- `references/lenses.md` — Load ONLY when mixing non-core lenses or verifying an exact operational move.
+- `references/domain-playbooks.md` — Load ONLY when handling a hybrid multi-category task or calibrating output structure for an unfamiliar category.
 
 ## Red Flags - STOP and Correct
 
