@@ -36,9 +36,11 @@ awk 'BEGIN{f=0} /^---$/{f++; next} f>=2 || f==0{print}' "$TMP/always-on.md" > "$
 } > "$TMP/rule-block.md"
 
 install_skill() {
-  mkdir -p "$1/references"
-  cp "$TMP/SKILL.md" "$1/SKILL.md"
-  cp "$TMP/domain-playbooks.md" "$1/references/domain-playbooks.md"
+  local base="$1"
+  mkdir -p "$base/thinking-principles/references"
+  cp "$TMP/SKILL.md" "$base/thinking-principles/SKILL.md"
+  cp "$TMP/domain-playbooks.md" "$base/thinking-principles/references/domain-playbooks.md"
+  rm -rf "$base/complete-or-fail-honestly" "$base/research-principles-toolkit"
 }
 
 upsert_rule() {
@@ -67,29 +69,30 @@ upsert_rule() {
 install_target() {
   case "$1" in
     antigravity)
-      install_skill "$HOME/.gemini/config/skills/thinking-principles"
+      install_skill "$HOME/.gemini/config/skills"
       mkdir -p "$HOME/.gemini/config/rules"
       cp "$TMP/always-on.md" "$HOME/.gemini/config/rules/thinking-principles-base.md"
+      rm -f "$HOME/.gemini/config/rules/research-principles-base.md"
       echo "[OK] Antigravity installed -> ~/.gemini/config/skills/thinking-principles & rules/thinking-principles-base.md"
       ;;
     claude)
-      install_skill "$HOME/.claude/skills/thinking-principles"
+      install_skill "$HOME/.claude/skills"
       upsert_rule "$HOME/.claude/CLAUDE.md"
       echo "[OK] Claude Code installed -> ~/.claude/skills/thinking-principles & ~/.claude/CLAUDE.md"
       ;;
     cursor)
-      install_skill "$HOME/.cursor/skills/thinking-principles"
+      install_skill "$HOME/.cursor/skills"
       mkdir -p "$HOME/.cursor/rules"
       sed 's/^trigger: always_on/alwaysApply: true/' "$TMP/always-on.md" > "$HOME/.cursor/rules/thinking-principles.mdc"
       echo "[OK] Cursor installed -> ~/.cursor/skills/thinking-principles & ~/.cursor/rules/thinking-principles.mdc"
       ;;
     codex)
-      install_skill "$HOME/.codex/skills/thinking-principles"
+      install_skill "$HOME/.codex/skills"
       upsert_rule "$HOME/.codex/AGENTS.md"
       echo "[OK] Codex CLI installed -> ~/.codex/skills/thinking-principles & ~/.codex/AGENTS.md"
       ;;
     gemini)
-      install_skill "$HOME/.gemini/skills/thinking-principles"
+      install_skill "$HOME/.gemini/skills"
       upsert_rule "$HOME/.gemini/GEMINI.md"
       echo "[OK] Gemini CLI installed -> ~/.gemini/skills/thinking-principles & ~/.gemini/GEMINI.md"
       ;;
@@ -116,4 +119,3 @@ fi
 
 echo ""
 echo "Done! Restart your agent or open a new chat and type /thinking-principles to verify."
-
