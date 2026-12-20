@@ -25,11 +25,19 @@ if ($localSkillPath -and (Test-Path $localSkillPath)) {
   $alwaysOn  = (Invoke-WebRequest -UseBasicParsing "$baseUrl/rules/always-on.md").Content
 }
 
-function Install-SkillFiles([string]$skillRoot) {
-  $refDir = Join-Path $skillRoot "references"
+function Install-SkillFiles([string]$skillsBaseDir) {
+  $skillRoot = Join-Path $skillsBaseDir "thinking-principles"
+  $refDir    = Join-Path $skillRoot "references"
   New-Item -ItemType Directory -Force -Path $refDir | Out-Null
+
   [System.IO.File]::WriteAllText((Join-Path $skillRoot "SKILL.md"), $skillMd, $utf8NoBom)
   [System.IO.File]::WriteAllText((Join-Path $refDir "domain-playbooks.md"), $playbooks, $utf8NoBom)
+
+  # Clean up legacy split skill folders if previously installed
+  foreach ($old in @("complete-or-fail-honestly", "research-principles-toolkit")) {
+    $oldDir = Join-Path $skillsBaseDir $old
+    if (Test-Path $oldDir) { Remove-Item $oldDir -Recurse -Force }
+  }
 }
 
 function Upsert-RuleBlock([string]$filePath, [string]$rawRule) {
@@ -74,30 +82,31 @@ if ($Target -eq "all") {
 foreach ($t in ($targets | Select-Object -Unique)) {
   switch ($t) {
     "antigravity" {
-      Install-SkillFiles "$env:USERPROFILE\.gemini\config\skills\thinking-principles"
+      Install-SkillFiles "$env:USERPROFILE\.gemini\config\skills"
       New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\config\rules" | Out-Null
       [System.IO.File]::WriteAllText("$env:USERPROFILE\.gemini\config\rules\thinking-principles-base.md", $alwaysOn, $utf8NoBom)
+      Remove-Item "$env:USERPROFILE\.gemini\config\rules\research-principles-base.md" -Force -ErrorAction SilentlyContinue
       Write-Host "[OK] Antigravity installed -> ~/.gemini/config/skills/thinking-principles & rules/thinking-principles-base.md"
     }
     "claude" {
-      Install-SkillFiles "$env:USERPROFILE\.claude\skills\thinking-principles"
+      Install-SkillFiles "$env:USERPROFILE\.claude\skills"
       Upsert-RuleBlock "$env:USERPROFILE\.claude\CLAUDE.md" $alwaysOn
       Write-Host "[OK] Claude Code installed -> ~/.claude/skills/thinking-principles & ~/.claude/CLAUDE.md"
     }
     "cursor" {
-      Install-SkillFiles "$env:USERPROFILE\.cursor\skills\thinking-principles"
+      Install-SkillFiles "$env:USERPROFILE\.cursor\skills"
       $mdc = ($alwaysOn -replace '(?m)^trigger:\s*always_on', 'alwaysApply: true')
       New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.cursor\rules" | Out-Null
       [System.IO.File]::WriteAllText("$env:USERPROFILE\.cursor\rules\thinking-principles.mdc", $mdc, $utf8NoBom)
       Write-Host "[OK] Cursor installed -> ~/.cursor/skills/thinking-principles & ~/.cursor/rules/thinking-principles.mdc"
     }
     "codex" {
-      Install-SkillFiles "$env:USERPROFILE\.codex\skills\thinking-principles"
+      Install-SkillFiles "$env:USERPROFILE\.codex\skills"
       Upsert-RuleBlock "$env:USERPROFILE\.codex\AGENTS.md" $alwaysOn
       Write-Host "[OK] Codex CLI installed -> ~/.codex/skills/thinking-principles & ~/.codex/AGENTS.md"
     }
     "gemini" {
-      Install-SkillFiles "$env:USERPROFILE\.gemini\skills\thinking-principles"
+      Install-SkillFiles "$env:USERPROFILE\.gemini\skills"
       Upsert-RuleBlock "$env:USERPROFILE\.gemini\GEMINI.md" $alwaysOn
       Write-Host "[OK] Gemini CLI installed -> ~/.gemini/skills/thinking-principles & ~/.gemini/GEMINI.md"
     }
