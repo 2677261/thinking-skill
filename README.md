@@ -1,30 +1,29 @@
 # Thinking Principles
 
-> **24 universal reasoning lenses + zero-fake verified execution for AI agents.**  
-> Silent on casual chat and trivial edits. Activates only for 5 high-value work categories — aiming high, mixing lenses, writing with non-emotional clarity, and never stopping early or faking results.
+**24 universal reasoning lenses + zero-fake verified execution for AI agents.**
 
-![Always-On Footprint](https://img.shields.io/badge/Always--On_Gate-~110_tokens-brightgreen)
-![Single Skill](https://img.shields.io/badge/Architecture-1_Self--Contained_Skill-blue)
-![Compatible](https://img.shields.io/badge/Works_With-Antigravity_%7C_Claude_Code_%7C_Cursor_%7C_Codex_%7C_Gemini_CLI-purple)
-![License](https://img.shields.io/badge/License-MIT-lightgrey)
+Silent on casual chat and trivial edits. Activates only for 5 high-value work categories — aiming high, mixing lenses silently in reasoning, delivering non-emotional high-signal output, and never stopping early or faking results.
 
-Most reasoning skills fail in three ways: they fire noisily on trivial prompts, stay trapped in one narrow domain, or let the agent quit after one error and fake a passing result.
+---
 
-**Thinking Principles** fixes all three in **one self-contained skill**:
-1. **Strict 5-Category Gate:** Activates only for non-trivial work in Writing & editing, Extraction & synthesis, Coding & debugging, Translation & localization, and Brainstorming & stress-testing.
-2. **24 Mixable Lenses:** Every category maps to 4 core principles you can mix freely across clusters, anchored by **`#23 Ambitious Target`** and **`#24 Clinical Clarity`** (non-emotional, maximum-signal expression).
-3. **Complete or Fail Honestly:** Bans mocked/unverified results and defines **"really can't"** explicitly via **Category A (External Blocker)**, **Category B (Proven Impossibility)**, and **Category C (3-Approach Exhaustion)**.
+Most reasoning skills fail in three ways: they fire noisily on trivial prompts, leak internal framework jargon into deliverables, or let the agent quit after one error and fake a passing result.
+
+**Thinking Principles** fixes all three in one lightweight package (an optional Always-On Gate + a self-contained Reasoning Skill):
+
+1. **Strict 5-Category Gate & Precedence:** Activates only for non-trivial work in *Writing & editing*, *Extraction & synthesis*, *Coding & debugging*, *Translation & localization*, and *Brainstorming & stress-testing*, while deferring to narrower domain skills when one matches.
+2. **24 Mixable Lenses (Silent by Default):** Every category maps to 4 core lenses you can mix freely across clusters (3–4 per task), anchored by `#23 Ambitious Target` and `#24 Clinical Clarity` — keeping internal lens tags out of copy-pasteable deliverables.
+3. **Complete or Fail Honestly:** Bans mocked/unverified results, defines verification for both code and non-code tasks, and defines "really can't" explicitly via **Category A** (External Blocker), **Category B** (Proven Impossibility), and **Category C** (3-Approach Exhaustion).
 
 ---
 
 ## 1-Command Universal Install
 
-### Option A: Universal Skills CLI (Recommended)
+### Option A: Universal Skills CLI (Self-Contained Skill Only)
 ```bash
 npx skills add 2677261/thinking-skill
 ```
 
-### Option B: Install Both the Skill + Selective Always-On Gate
+### Option B: Install Both the Skill + Always-On Execution Gate (Recommended)
 
 **Windows (PowerShell):**
 ```powershell
@@ -58,15 +57,15 @@ curl -fsSL [https://raw.githubusercontent.com/2677261/thinking-skill/main/instal
 
 ---
 
-## Strict 5-Category Routing (Mix 3–4 Lenses Freely)
+## Strict 5-Category Routing (Mix 3–4 Lenses Internally)
 
-| Category | Scope | Core Lenses |
-| :--- | :--- | :--- |
-| **1. Writing & editing** | Emails, reports, summaries, outlines, tone/audience rewrites | `#24 Clinical Clarity` · `#20 Shifting Perspectives` · `#5 Exclusion` · `#14 Symmetry` |
-| **2. Extraction & synthesis** | Messy notes, transcripts, long docs -> tables, JSON, action items, briefs | `#18 Coloring` · `#11 Invariance` · `#10 Change` · `#5 Exclusion` |
-| **3. Coding & debugging** | Functions, repo walkthroughs, tests, refactors, error triage | `#11 Invariance` · `#21 Modularization` · `#9 Specialization` · `#15 Extreme Value` |
-| **4. Translation & localization** | Idiom and format adaptation across languages (not word-for-word swaps) | `#10 Change` · `#1 Analogy` · `#11 Invariance` · `#20 Shifting Perspectives` |
-| **5. Brainstorming & stress-testing** | Edge cases, counterarguments, hidden assumptions, alternative framings | `#23 Ambitious Target` · `#6 Opposite` · `#2 Phoenician` · `#15 Extreme Value` |
+| # | Category | Scope | Core Lenses |
+| :--- | :--- | :--- | :--- |
+| **1** | **Writing & editing** | Emails, reports, summaries, outlines, tone/audience rewrites | `#24 Clinical Clarity` · `#20 Shifting Perspectives` · `#5 Exclusion` · `#14 Symmetry` |
+| **2** | **Extraction & synthesis** | Messy notes, transcripts, long docs -> tables, JSON, action items, briefs | `#18 Partitioning` · `#11 Invariance` · `#10 Reframing` · `#5 Exclusion` |
+| **3** | **Coding & debugging** | Functions, repo walkthroughs, tests, refactors, error triage | `#11 Invariance` · `#21 Modularization` · `#9 Specialization` · `#15 Extreme Value` |
+| **4** | **Translation & localization** | Idiom and format adaptation across languages (not word-for-word swaps) | `#10 Reframing` · `#1 Analogy` · `#11 Invariance` · `#20 Shifting Perspectives` |
+| **5** | **Brainstorming & stress-testing** | Edge cases, counterarguments, hidden assumptions, alternative framings | `#23 Ambitious Target` · `#6 Inversion` · `#2 Cross-Pollination` · `#15 Extreme Value` |
 
 Outside these 5 categories (or for trivial 1-step edits/lookups), the skill stays completely silent.
 
@@ -79,57 +78,60 @@ Outside these 5 categories (or for trivial 1-step edits/lookups), the skill stay
 
 | Vanilla Model (Before) | `thinking-principles` (After) |
 | :--- | :--- |
-| Adds `isPlaying = false` flags and `setTimeout(..., 100)` delays, then claims *"This should fix it."*<br><br>**Result:** Masks the race locally; stale packets still leak at 120 ms. | **Target (`#23`):** Eliminate the race class deterministically.<br>**Mixed Lenses:** `#11 Invariance` · `#12 Unidirectional Change` · `#15 Extreme Value`<br><br>1. Attach monotonic `turn_epoch: int` to every packet (`#11`).<br>2. Discard any chunk with `packet.epoch < current_epoch` unconditionally (`#12`).<br>3. Run an isolated async test injecting a 15 ms delayed packet after abort (`#15`) and verify exit code `0`.<br><br>**Result:** Race class eliminated and verified. |
-
----
+| Adds `isPlaying = false` flags and `setTimeout(..., 100)` delays, then claims `"This should fix it."`<br><br>**Result:** Masks the race locally; stale packets still leak at 120 ms. | *Internal lenses:* `#11 Invariance` · `#12 Unidirectional Change` · `#15 Extreme Value`<br><br>1. Attach monotonic `turn_epoch: int` to every packet.<br>2. Unconditionally drop any chunk with `packet.epoch < current_epoch`.<br>3. Run an isolated async test injecting a 15 ms delayed packet after abort and verify exit code `0`.<br><br>**Result:** Race class eliminated and verified. |
 
 ### 2. Extraction & Synthesis — Messy Transcript to JSON + Brief
-**Prompt:** *"Turn this chaotic 40-minute meeting transcript into JSON action items and a 5-line executive brief."*
+**Prompt:** *"Turn this chaotic 40-minute meeting transcript into JSON action items and a 3-line executive brief."*
 
 | Vanilla Model (Before) | `thinking-principles` (After) |
 | :--- | :--- |
-| Produces a rambling paragraph summary that blurs tentative ideas with committed tasks and invents an owner when unclear.<br><br>**Result:** Requires manual re-reading before sharing. | **Target (`#23`):** Machine-parseable JSON with zero dropped or invented commitments.<br>**Mixed Lenses:** `#18 Coloring` · `#11 Invariance` · `#10 Change` · `#5 Exclusion` · `#24 Clinical Clarity`<br><br>1. Partition into Decisions / Action Items / Open Risks (`#18`).<br>2. Lock exact dates and owners verbatim; mark missing owners `null` instead of guessing (`#11`).<br>3. Strip circular banter and emit clean JSON + 5 crisp lines (`#10`, `#5`, `#24`). |
-
----
+| Produces a rambling paragraph summary that blurs tentative ideas with committed tasks and invents an owner when unclear.<br><br>**Result:** Requires manual re-reading before sharing. | *Internal lenses:* `#18 Partitioning` · `#11 Invariance` · `#10 Reframing` · `#5 Exclusion`<br><br>1. Partition into `decisions` / `action_items` / `open_risks`.<br>2. Lock exact dates and owners verbatim; emit `null` instead of guessing missing owners.<br>3. Strip circular banter and validate JSON syntax + 3-line brief.<br><br>**Result:** Machine-parseable JSON with zero fabricated commitments. |
 
 ### 3. Writing & Editing — Executive Delay Update
 **Prompt:** *"Rewrite this defensive 500-word delay update into a 120-word email for leadership."*
 
 | Vanilla Model (Before) | `thinking-principles` (After) |
 | :--- | :--- |
-| Opens with *"I sincerely apologize for any inconvenience..."*, buries the new launch date in paragraph 3, and pads with vague reassurance.<br><br>**Result:** Emotional, slow to scan, triggers follow-up emails. | **Target (`#23`):** Decision-ready in under 20 seconds.<br>**Mixed Lenses:** `#24 Clinical Clarity` · `#20 Shifting Perspectives` · `#5 Exclusion` · `#14 Symmetry`<br><br>1. Lead with new date + decision needed (`#20`).<br>2. Strip apologies and hedging (`#24`, `#5`).<br>3. Format into 3 symmetric bullets: **Impact / Cause / Recovery** (`#14`). |
+| Opens with `"I sincerely apologize for any inconvenience..."`, buries the new launch date in paragraph 3, and pads with vague reassurance.<br><br>**Result:** Emotional, slow to scan, triggers follow-up emails. | *Internal lenses:* `#24 Clinical Clarity` · `#20 Shifting Perspectives` · `#5 Exclusion` · `#14 Symmetry`<br><br>Delivers a clean, jargon-free email leading with the new date + decision needed, followed by 3 symmetric bullets (**Impact / Cause / Recovery**) verified at `<= 120` words.<br><br>**Result:** Decision-ready in under 20 seconds, ready to paste. |
 
----
+### 4. Translation & Localization — SaaS Storage Limit Banner
+**Prompt:** *"Localize 'Heads up: Your workspace hit its 10 GB storage cap. New uploads are paused until you free up space or upgrade—nothing has been deleted.' into natural Traditional Chinese."*
 
-### 4. Brainstorming & Stress-Testing — 5-Agent Swarm vs. Single Agent
+| Vanilla Model (Before) | `thinking-principles` (After) |
+| :--- | :--- |
+| Literal calque: `"請注意：您的工作區已觸及它的 10 GB 儲存上限。新上傳已被暫停，直到您釋放空間或升級——沒有任何內容被刪除。"`<br><br>**Result:** Stiff translationese that reads like machine output. | *Internal lenses:* `#10 Reframing` · `#1 Analogy` · `#11 Invariance` · `#20 Shifting Perspectives`<br><br>`工作區已達 10 GB 儲存空間上限。在釋出空間或升級方案前，系統將暫停新檔案上傳；現有資料不會被刪除。`<br><br>**Result:** Native UI register with `10 GB`, paused uploads, and zero-deletion invariant intact. |
+
+### 5. Brainstorming & Stress-Testing — 5-Agent Swarm vs. Single Agent
 **Prompt:** *"Stress-test our plan to run a 5-agent coding swarm on a single 16 GB laptop."*
 
 | Vanilla Model (Before) | `thinking-principles` (After) |
 | :--- | :--- |
-| Lists generic pros/cons and concludes *"Both approaches have merit depending on your needs."*<br><br>**Result:** Misses the hardware bottleneck and file-collision failure mode. | **Target (`#23`):** Beat naive swarms on both latency and accuracy on 16 GB RAM.<br>**Mixed Lenses:** `#23 Ambitious Target` · `#6 Opposite` · `#4 Dirichlet` · `#2 Phoenician`<br><br>1. Invert to list 3 fastest failure modes: VRAM thrashing, edit collisions, context drift (`#6`).<br>2. Count hard memory slots (`#4`).<br>3. Import a compiler-pass model: 1 sequential builder + 1 fresh-context verifier (`#2`). |
+| Lists generic pros/cons and concludes `"Both approaches have merit depending on your needs."`<br><br>**Result:** Misses the hardware bottleneck and file-collision failure mode. | *Internal lenses:* `#23 Ambitious Target` · `#6 Inversion` · `#4 Bottlenecks` · `#2 Cross-Pollination`<br><br>1. Invert to surface the 3 fastest failure modes: RAM/swap thrashing, edit collisions, context drift.<br>2. Count hard memory slots (`16 GB` minus OS/IDE leaves ~8–10 GB).<br>3. Import a compiler-pass model: **1 sequential builder + 1 fresh-context verifier**.<br><br>**Result:** Concrete architecture that beats naive swarms on 16 GB RAM. |
 
 ---
 
 ## Built-In "Complete or Fail Honestly" Contract
 
-The skill bans fake passes (`# TODO`, empty `try/except`, mocked assertions, unverified claims) and allows reporting inability **only** when a measurable blocker is proven:
+The package bans fake passes (`# TODO`, empty `try/except`, `|| true`, mocked assertions, unverified claims) and allows reporting inability only when a measurable blocker is directly proven:
 
 | Blocker Category | When Stopping Is Allowed | Required Proof |
 | :--- | :--- | :--- |
-| **A. Hard External Blocker** | Missing credentials/keys/permissions, missing un-derivable files/hardware, or unapproved destructive/paid action | Exact missing resource or permission |
-| **B. Proven Impossibility** | Direct contradiction between requirements or hard OS/hardware/sandbox ceiling with no compliant workaround | Exact contradiction or environment error |
-| **C. Earned Blocker** | After running **3 genuinely distinct approaches** (Direct Fix -> Strategy Shift -> Minimal Isolated Repro) | Verbatim outputs from all 3 approaches + single concrete unblock needed |
+| **A. Hard External Blocker** | Missing credentials/keys/permissions, missing un-derivable files/hardware, or unapproved destructive/paid action *(never for solvable local bugs)* | Direct observed proof of the missing external resource or permission |
+| **B. Proven Impossibility** | Direct contradiction between requirements or hard OS/hardware/sandbox ceiling with no compliant workaround | Exact contradiction or verbatim environment error |
+| **C. Earned Blocker** | After running 3 genuinely distinct approaches (`Direct Fix` -> `Strategy Shift` -> `Minimal Isolated Repro`) | Verbatim outputs from all 3 approaches + single concrete unblock needed |
 
 ---
 
 ## The 24 Universal Lenses
 
-| Cluster | Principles |
+| Cluster | Lenses |
 | :--- | :--- |
-| **A — Framing, Ambition & Expression** | `#1 Analogy` · `#2 Phoenician` · `#6 Opposite` · `#20 Shifting Perspectives` · **`#23 Ambitious Target`** · **`#24 Clinical Clarity`** |
-| **B — Structure & Invariants** | `#3 Parity` · `#4 Dirichlet` · `#5 Exclusion` · `#11 Invariance` · `#14 Symmetry` · `#18 Coloring` |
-| **C — Construction & Scale** | `#7 Induction` · `#8 Generalization` · `#9 Specialization` · `#10 Change` · `#16 Recursion` · `#21 Modularization` |
+| **A — Framing, Ambition & Expression** | `#1 Analogy` · `#2 Cross-Pollination` *(Phoenician)* · `#6 Inversion` *(Opposite)* · `#20 Shifting Perspectives` · `#23 Ambitious Target` · `#24 Clinical Clarity` |
+| **B — Structure & Invariants** | `#3 Binary Split` *(Parity)* · `#4 Bottlenecks` *(Dirichlet)* · `#5 Exclusion` · `#11 Invariance` · `#14 Symmetry` · `#18 Partitioning` *(Coloring)* |
+| **C — Construction & Scale** | `#7 Induction` · `#8 Generalization` · `#9 Specialization` · `#10 Reframing` *(Change)* · `#16 Recursion` · `#21 Modularization` |
 | **D — Convergence & Stopping** | `#12 Unidirectional Change` · `#13 Diminishing Returns` · `#15 Extreme Value` · `#17 Step-by-Step Approximation` · `#19 Randomization` · `#22 Brute Force` |
+
+---
 
 ## Repository Structure
 
@@ -140,12 +142,12 @@ thinking-skill/
 ├── install.sh                                  # macOS / Linux 1-command installer
 ├── install.ps1                                 # Windows PowerShell 1-command installer
 ├── rules/
-│   └── always-on.md                            # Selective 5-category gate + execution integrity
+│   └── always-on.md                            # Self-contained execution integrity + 5-category gate
 └── skills/
     └── thinking-principles/
         ├── SKILL.md                            # Unified 24-lens + verified-completion skill
         └── references/
-            └── domain-playbooks.md             # Worked 5-category mixing examples
+            └── domain-playbooks.md             # Worked 5-category + hybrid examples
 ```
 
 ## License
