@@ -11,7 +11,7 @@ Most reasoning skills fail in three ways: they fire noisily on trivial prompts, 
 **Thinking Principles** fixes all three in one lightweight package (an optional Always-On Gate + a self-contained Reasoning Skill):
 
 1. **Strict 5-Category Gate & Precedence:** Activates only for non-trivial work in *Writing & editing*, *Extraction & synthesis*, *Coding & debugging*, *Translation & localization*, and *Brainstorming & stress-testing*, while deferring to narrower domain skills when one matches.
-2. **24 Mixable Lenses (Silent by Default):** Every category maps to 4 core lenses you can mix freely across clusters (3–4 per task), anchored by `#23 Ambitious Target` and `#24 Clinical Clarity` — keeping internal lens tags out of copy-pasteable deliverables.
+2. **24 Mixable Lenses (Progressive & Silent):** `SKILL.md` stays lean with the 5-category routing matrix and a 4-line lens index, loading full operational definitions (`references/lenses.md`) and worked playbooks (`references/domain-playbooks.md`) only on demand—while keeping internal lens tags out of copy-pasteable deliverables.
 3. **Complete or Fail Honestly:** Bans mocked/unverified results, defines verification for both code and non-code tasks, and defines "really can't" explicitly via **Category A** (External Blocker), **Category B** (Proven Impossibility), and **Category C** (3-Approach Exhaustion).
 
 ---
@@ -20,10 +20,14 @@ Most reasoning skills fail in three ways: they fire noisily on trivial prompts, 
 
 ### Option A: Universal Skills CLI (Self-Contained Skill Only)
 ```bash
+# Install globally across user-level agents (matches Option B scope)
+npx skills add 2677261/thinking-skill -g
+
+# Or install into the current project only
 npx skills add 2677261/thinking-skill
 ```
 
-### Option B: Install Both the Skill + Always-On Execution Gate (Recommended)
+### Option B: Install Both the Skill + Always-On Execution Gate Globally (Recommended)
 
 **Windows (PowerShell):**
 ```powershell
@@ -145,10 +149,15 @@ thinking-skill/
 │   └── always-on.md                            # Self-contained execution integrity + 5-category gate
 └── skills/
     └── thinking-principles/
-        ├── SKILL.md                            # Unified 24-lens + verified-completion skill
+        ├── SKILL.md                            # Lean routing matrix + index + verified-completion skill
         └── references/
-            └── domain-playbooks.md             # Worked 5-category + hybrid examples
+            ├── lenses.md                       # Full 24-lens operational dictionary (loaded on demand)
+            └── domain-playbooks.md             # Worked 5-category + hybrid examples (loaded on demand)
 ```
+
+## Maintenance Note
+
+`rules/always-on.md` and `skills/thinking-principles/SKILL.md` deliberately mirror the **5-Category Gate** and **Category A/B/C Blocker Criteria** (marked with `SYNC:BEGIN` / `SYNC:END` comments) so Option A (skill-only) and Option B (skill + always-on gate) both work standalone. Update both files together whenever modifying those two contracts.
 
 ## License
 
