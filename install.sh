@@ -1,121 +1,278 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${1:-auto}"
-REPO="${REPO:-2677261/thinking-skill}"
-BRANCH="${BRANCH:-main}"
-BASE_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}"
+REPO_OWNER="2677261"
+REPO_NAME="thinking-skill"
+BRANCH="${THINKING_SKILL_BRANCH:-main}"
+BASE_URL="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}"
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+START_MARKER="<!-- thinking-principles:start -->"
+END_MARKER="<!-- thinking-principles:end -->"
 
-# Support both local execution inside a cloned repo and remote `curl ... | bash`
+TARGET="auto"
+SKILL_ONLY=0
+
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    auto|all|antigravity|claude|cursor|codex|gemini)
+      TARGET="$1"
+      shift
+      ;;
+    --target)
+      if [ "$#" -lt 2 ]; then
+        echo "Error: --target requires a value." >&2
+        exit 1
+      fi
+      TARGET="$2"
+      shift 2
+      ;;
+    --branch)
+      if [ "$#" -lt 2 ]; then
+        echo "Error: --branch requires a value." >&2
+        exit 1
+      fi
+      BRANCH="$2"
+      BASE_URL="https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/${BRANCH}"
+      shift 2
+      ;;
+    --skill-only)
+      SKILL_ONLY=1
+      shift
+      ;;
+    -h|--help)
+      cat <<'EOF'
+Usage: install.sh [auto|all|antigravity|claude|cursor|codex|gemini] [--branch <branch>] [--skill-only]
+EOF
+      exit 0
+      ;;
+    *)
+      echo "Error: Unknown argument '$1'. Valid targets: auto, all, antigravity, claude, cursor, codex, gemini." >&2
+      exit 1
+      ;;
+  esac
+done
+
+case "$TARGET" in
+  auto|all|antigravity|claude|cursor|codex|gemini) ;;
+  *)
+    echo "Error: Invalid target '$TARGET'. Valid targets: auto, all, antigravity, claude, cursor, codex, gemini." >&2
+    exit 1
+    ;;
+esac
+
+TMP_DIR="$(mktemp -d)"
+cleanup() {
+  rm -rf "$TMP_DIR"
+}
+trap cleanup EXIT
+
 SCRIPT_DIR=""
 if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 
-if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/skills/thinking-principles/SKILL.md" ]; then
-  echo "Installing Thinking Principles from local directory: $SCRIPT_DIR"
-  cp "$SCRIPT_DIR/skills/thinking-principles/SKILL.md" "$TMP/SKILL.md"
-  cp "$SCRIPT_DIR/skills/thinking-principles/references/domain-playbooks.md" "$TMP/domain-playbooks.md"
-  cp "$SCRIPT_DIR/rules/always-on.md" "$TMP/always-on.md"
-else
-  echo "Downloading Thinking Principles from ${REPO} (${BRANCH})..."
-  curl -fsSL "$BASE_URL/skills/thinking-principles/SKILL.md" -o "$TMP/SKILL.md"
-  curl -fsSL "$BASE_URL/skills/thinking-principles/references/domain-playbooks.md" -o "$TMP/domain-playbooks.md"
-  curl -fsSL "$BASE_URL/rules/always-on.md" -o "$TMP/always-on.md"
-fi
+fetch_file() {
+  local rel_path="$1"
+  local dest="$2"
 
-# Strip YAML frontmatter for Markdown rule files (CLAUDE.md / AGENTS.md / GEMINI.md)
-awk 'BEGIN{f=0} /^---$/{f++; next} f>=2 || f==0{print}' "$TMP/always-on.md" > "$TMP/rule-body.md"
-{
-  printf '%s\n' "<!-- thinking-principles:start -->"
-  cat "$TMP/rule-body.md"
-  printf '%s\n' "<!-- thinking-principles:end -->"
-} > "$TMP/rule-block.md"
-
-install_skill() {
-  local base="$1"
-  mkdir -p "$base/thinking-principles/references"
-  cp "$TMP/SKILL.md" "$base/thinking-principles/SKILL.md"
-  cp "$TMP/domain-playbooks.md" "$base/thinking-principles/references/domain-playbooks.md"
-  rm -rf "$base/complete-or-fail-honestly" "$base/research-principles-toolkit"
-}
-
-upsert_rule() {
-  local file="$1"
-  mkdir -p "$(dirname "$file")"
-  if [ -f "$file" ] && grep -Fq "<!-- thinking-principles:start -->" "$file"; then
-    awk -v start="<!-- thinking-principles:start -->" \
-        -v end="<!-- thinking-principles:end -->" \
-        -v blockfile="$TMP/rule-block.md" '
-      $0 == start {
-        while ((getline line < blockfile) > 0) print line
-        close(blockfile)
-        in_block = 1
-        next
-      }
-      $0 == end { in_block = 0; next }
-      !in_block { print }
-    ' "$file" > "$file.tmp"
-    mv "$file.tmp" "$file"
+  if [ -n "$SCRIPT_DIR" ] && [ -f "${SCRIPT_DIR}/${rel_path}" ]; then
+    cp "${SCRIPT_DIR}/${rel_path}" "$dest"
   else
-    [ -f "$file" ] && printf '\n' >> "$file"
-    cat "$TMP/rule-block.md" >> "$file"
+    if ! command -v curl >/dev/null 2>&1; then
+      echo "Error: curl is required to download ${rel_path}." >&2
+      exit 1
+    fi
+    curl -fsSL "${BASE_URL}/${rel_path}" -o "$dest"
+  fi
+
+  if [ ! -s "$dest" ]; then
+    echo "Error: Failed to retrieve non-empty file for ${rel_path}." >&2
+    exit 1
   fi
 }
 
-install_target() {
-  case "$1" in
-    antigravity)
-      install_skill "$HOME/.gemini/config/skills"
-      mkdir -p "$HOME/.gemini/config/rules"
-      cp "$TMP/always-on.md" "$HOME/.gemini/config/rules/thinking-principles-base.md"
-      rm -f "$HOME/.gemini/config/rules/research-principles-base.md"
-      echo "[OK] Antigravity installed -> ~/.gemini/config/skills/thinking-principles & rules/thinking-principles-base.md"
-      ;;
-    claude)
-      install_skill "$HOME/.claude/skills"
-      upsert_rule "$HOME/.claude/CLAUDE.md"
-      echo "[OK] Claude Code installed -> ~/.claude/skills/thinking-principles & ~/.claude/CLAUDE.md"
-      ;;
-    cursor)
-      install_skill "$HOME/.cursor/skills"
-      mkdir -p "$HOME/.cursor/rules"
-      sed 's/^trigger: always_on/alwaysApply: true/' "$TMP/always-on.md" > "$HOME/.cursor/rules/thinking-principles.mdc"
-      echo "[OK] Cursor installed -> ~/.cursor/skills/thinking-principles & ~/.cursor/rules/thinking-principles.mdc"
-      ;;
-    codex)
-      install_skill "$HOME/.codex/skills"
-      upsert_rule "$HOME/.codex/AGENTS.md"
-      echo "[OK] Codex CLI installed -> ~/.codex/skills/thinking-principles & ~/.codex/AGENTS.md"
-      ;;
-    gemini)
-      install_skill "$HOME/.gemini/skills"
-      upsert_rule "$HOME/.gemini/GEMINI.md"
-      echo "[OK] Gemini CLI installed -> ~/.gemini/skills/thinking-principles & ~/.gemini/GEMINI.md"
-      ;;
-    *)
-      echo "Unknown target: $1 (use auto|all|antigravity|claude|cursor|codex|gemini)" >&2
-      exit 1
-      ;;
-  esac
+strip_frontmatter() {
+  local src="$1"
+  local dst="$2"
+  awk '
+    { sub(/\r$/, "") }
+    NR == 1 && /^---[[:space:]]*$/ { in_fm = 1; next }
+    in_fm && /^---[[:space:]]*$/ { in_fm = 0; skip_blank = 1; next }
+    in_fm { next }
+    skip_blank && /^[[:space:]]*$/ { next }
+    { skip_blank = 0; print }
+  ' "$src" > "$dst"
 }
 
+upsert_managed_block() {
+  local target_file="$1"
+  local body_file="$2"
+  local block_file="${TMP_DIR}/managed-block.md"
+  local out_file="${TMP_DIR}/upsert-out.md"
+
+  mkdir -p "$(dirname "$target_file")"
+
+  {
+    printf '%s\n' "$START_MARKER"
+    cat "$body_file"
+    printf '%s\n' "$END_MARKER"
+  } > "$block_file"
+
+  if [ ! -s "$target_file" ]; then
+    cp "$block_file" "$target_file"
+    return
+  fi
+
+  local has_both=0
+  if grep -Fxq "$START_MARKER" "$target_file" && grep -Fxq "$END_MARKER" "$target_file"; then
+    has_both=1
+  fi
+
+  awk -v start="$START_MARKER" -v end="$END_MARKER" -v has_both="$has_both" '
+    FNR == NR {
+      sub(/\r$/, "")
+      block = (NR == 1 ? $0 : block "\n" $0)
+      next
+    }
+    { sub(/\r$/, ""); target_lines++ }
+    has_both == 1 && $0 == start && !replaced {
+      print block
+      in_block = 1
+      replaced = 1
+      next
+    }
+    in_block && $0 == end {
+      in_block = 0
+      next
+    }
+    !in_block { print }
+    END {
+      if (!replaced) {
+        if (target_lines > 0) print ""
+        print block
+      }
+    }
+  ' "$block_file" "$target_file" > "$out_file"
+
+  mv "$out_file" "$target_file"
+}
+
+assert_written() {
+  local path="$1"
+  if [ ! -s "$path" ]; then
+    echo "Error: Verification failed — missing or empty file at ${path}" >&2
+    exit 1
+  fi
+}
+
+TARGETS=()
 if [ "$TARGET" = "all" ]; then
-  for t in antigravity claude cursor codex gemini; do install_target "$t"; done
-elif [ "$TARGET" = "auto" ]; then
-  FOUND=0
-  [ -d "$HOME/.gemini/config" ] && install_target antigravity && FOUND=1
-  [ -d "$HOME/.claude" ]        && install_target claude      && FOUND=1
-  [ -d "$HOME/.cursor" ]        && install_target cursor      && FOUND=1
-  [ -d "$HOME/.codex" ]         && install_target codex       && FOUND=1
-  [ -d "$HOME/.gemini" ]        && install_target gemini      && FOUND=1
-  [ "$FOUND" -eq 0 ]            && install_target antigravity
+  TARGETS=(antigravity claude cursor codex gemini)
+elif [ "$TARGET" != "auto" ]; then
+  TARGETS=("$TARGET")
 else
-  install_target "$TARGET"
+  if [ -d "${HOME}/.gemini/config" ] || command -v antigravity >/dev/null 2>&1; then
+    TARGETS+=(antigravity)
+  fi
+  if [ -d "${HOME}/.claude" ] || command -v claude >/dev/null 2>&1; then
+    TARGETS+=(claude)
+  fi
+  if [ -d "${HOME}/.cursor" ] || command -v cursor >/dev/null 2>&1; then
+    TARGETS+=(cursor)
+  fi
+  if [ -d "${HOME}/.codex" ] || command -v codex >/dev/null 2>&1; then
+    TARGETS+=(codex)
+  fi
+  if command -v gemini >/dev/null 2>&1 || [ -f "${HOME}/.gemini/GEMINI.md" ] || [ -d "${HOME}/.gemini/skills" ] || [ -f "${HOME}/.gemini/settings.json" ]; then
+    TARGETS+=(gemini)
+  fi
 fi
 
-echo ""
-echo "Done! Restart your agent or open a new chat and type /thinking-principles to verify."
+if [ "${#TARGETS[@]}" -eq 0 ]; then
+  echo "Error: No supported agent directories detected under ${HOME}." >&2
+  echo "Re-run with an explicit target: bash -s -- <antigravity|claude|cursor|codex|gemini|all>" >&2
+  exit 1
+fi
+
+echo "Fetching thinking-principles files (${BRANCH})..."
+SKILL_SRC="${TMP_DIR}/SKILL.md"
+PLAYBOOK_SRC="${TMP_DIR}/domain-playbooks.md"
+ALWAYS_ON_RAW="${TMP_DIR}/always-on-raw.md"
+ALWAYS_ON_BODY="${TMP_DIR}/always-on-body.md"
+CURSOR_RULE="${TMP_DIR}/thinking-principles.mdc"
+
+fetch_file "skills/thinking-principles/SKILL.md" "$SKILL_SRC"
+fetch_file "skills/thinking-principles/references/domain-playbooks.md" "$PLAYBOOK_SRC"
+fetch_file "rules/always-on.md" "$ALWAYS_ON_RAW"
+strip_frontmatter "$ALWAYS_ON_RAW" "$ALWAYS_ON_BODY"
+
+{
+  cat <<'EOF'
+---
+description: "Always-on execution integrity contract and selective 5-category reasoning gate routing to thinking-principles."
+alwaysApply: true
+---
+
+EOF
+  cat "$ALWAYS_ON_BODY"
+} > "$CURSOR_RULE"
+
+install_agent() {
+  local agent="$1"
+  local skill_dir=""
+  local rule_path=""
+  local rule_mode=""
+
+  case "$agent" in
+    antigravity)
+      skill_dir="${HOME}/.gemini/config/skills/thinking-principles"
+      rule_path="${HOME}/.gemini/config/rules/thinking-principles-base.md"
+      rule_mode="raw"
+      ;;
+    claude)
+      skill_dir="${HOME}/.claude/skills/thinking-principles"
+      rule_path="${HOME}/.claude/CLAUDE.md"
+      rule_mode="append"
+      ;;
+    cursor)
+      skill_dir="${HOME}/.cursor/skills/thinking-principles"
+      rule_path="${HOME}/.cursor/rules/thinking-principles.mdc"
+      rule_mode="cursor"
+      ;;
+    codex)
+      skill_dir="${HOME}/.codex/skills/thinking-principles"
+      rule_path="${HOME}/.codex/AGENTS.md"
+      rule_mode="append"
+      ;;
+    gemini)
+      skill_dir="${HOME}/.gemini/skills/thinking-principles"
+      rule_path="${HOME}/.gemini/GEMINI.md"
+      rule_mode="append"
+      ;;
+  esac
+
+  mkdir -p "${skill_dir}/references"
+  cp "$SKILL_SRC" "${skill_dir}/SKILL.md"
+  cp "$PLAYBOOK_SRC" "${skill_dir}/references/domain-playbooks.md"
+  assert_written "${skill_dir}/SKILL.md"
+  assert_written "${skill_dir}/references/domain-playbooks.md"
+
+  if [ "$SKILL_ONLY" -eq 0 ]; then
+    mkdir -p "$(dirname "$rule_path")"
+    case "$rule_mode" in
+      raw)    cp "$ALWAYS_ON_RAW" "$rule_path" ;;
+      cursor) cp "$CURSOR_RULE" "$rule_path" ;;
+      append) upsert_managed_block "$rule_path" "$ALWAYS_ON_BODY" ;;
+    esac
+    assert_written "$rule_path"
+    echo "[OK] ${agent} -> Skill: ${skill_dir} | Gate: ${rule_path}"
+  else
+    echo "[OK] ${agent} -> Skill: ${skill_dir} (always-on gate skipped)"
+  fi
+}
+
+for agent in "${TARGETS[@]}"; do
+  install_agent "$agent"
+done
+
+echo "Done. Installed for: ${TARGETS[*]}"
